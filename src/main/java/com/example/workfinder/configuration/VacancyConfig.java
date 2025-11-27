@@ -17,7 +17,7 @@ public class VacancyConfig {
     @Scope("prototype")
     public Vacancy vacancy() {
 
-        return new Vacancy(
+        return new Vacancy(-1,
                 "beanPrototype", "", 0, "",
                 "", "", "", LocalDate.now(), true);
     }

@@ -19,12 +19,12 @@ public class VacancyRepositoryStub {
     private ApplicationContext applicationContext;
 
     public VacancyRepositoryStub() {
-        vacancies.add(new Vacancy("Java Dev", "Spring, SQL",
-                2000, "Kyiv", "Full-time",
+        vacancies.add(new Vacancy(1, "Java Dev", "Spring, SQL",
+                2, "Kyiv", "Full-time",
                 "2 years", "Backend developer", LocalDate.now(), true));
 
-        vacancies.add(new Vacancy("QA Engineer", "Selenium",
-                1500, "Lviv", "Full-time",
+        vacancies.add(new Vacancy(2, "QA Engineer", "Selenium",
+                15, "Lviv", "Full-time",
                 "1 year", "Testing web apps", LocalDate.now(), true));
     }
 
