@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
@@ -117,5 +118,54 @@ public class VacancyService {
                         || v.getRequirements().toLowerCase().contains(lowerKeyword))
                 .collect(Collectors.toList());
     }
+
+    public Vacancy partialUpdateVacancy(int id, Map<String, Object> fields) {
+        Vacancy existingVacancy = vacancyRepositoryStub.getVacancyById(id);
+
+        if (existingVacancy == null) {
+            throw new RuntimeException("Vacancy not found with id: " + id);
+        }
+
+        fields.forEach((key, value) -> {
+            switch (key) {
+                case "nameOfVacancy":
+                    existingVacancy.setNameOfVacancy((String) value);
+                    break;
+                case "requirements":
+                    existingVacancy.setRequirements((String) value);
+                    break;
+                case "salary":
+                    if (value instanceof Number) {
+                        existingVacancy.setSalary(((Number) value).intValue());
+                    }
+                    break;
+                case "location":
+                    existingVacancy.setLocation((String) value);
+                    break;
+                case "employmentType":
+                    existingVacancy.setEmploymentType((String) value);
+                    break;
+                case "experience":
+                    existingVacancy.setExperience((String) value);
+                    break;
+                case "description":
+                    existingVacancy.setDescription((String) value);
+                    break;
+                case "active":
+                    if (value instanceof Boolean) {
+                        existingVacancy.setActive((Boolean) value);
+                    }
+                    break;
+                case "dateOfVacancy":
+                    if (value instanceof String) {
+                        existingVacancy.setDateOfVacancy(LocalDate.parse((String) value));
+                    }
+                    break;
+            }
+        });
+        return existingVacancy;
+    }
+
+
 
 }

@@ -2,16 +2,14 @@ package com.example.workfinder.rest;
 
 import com.example.workfinder.entity.Vacancy;
 import com.example.workfinder.service.VacancyService;
-import jakarta.json.JsonMergePatch;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.NoSuchElementException;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/api/v1/vacancy")
@@ -57,22 +55,14 @@ public class VacancyRestController {
         return ResponseEntity.ok(vacancies);
     }
 
-    @PatchMapping(path = "/{id}")
-    public ResponseEntity<Vacancy> patchVacancy(
-            @PathVariable int id,
-            @RequestBody JsonMergePatch patch
-    ) {
+    @PatchMapping("/{id}")
+    public ResponseEntity<Vacancy> patchVacancy(@PathVariable int id, @RequestBody Map<String, Object> fields) {
         try {
-            //Vacancy updated = vacancyService.patchVacancy(id, patch);
-            //return ResponseEntity.ok(updated);
-            return null;
-
-        } catch (NoSuchElementException e) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+            Vacancy updatedVacancy = vacancyService.partialUpdateVacancy(id, fields);
+            return ResponseEntity.ok(updatedVacancy);
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
         }
     }
-
-
-
 
 }

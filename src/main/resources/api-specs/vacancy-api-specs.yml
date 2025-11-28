@@ -1,0 +1,203 @@
+openapi: 3.0.3
+info:
+  title: Workfinder API
+  description: API for managing job vacancies in the Workfinder system.
+  version: 1.0.0
+
+paths:
+  /api/v1/vacancy:
+    get:
+      summary: Retrieve a list of vacancies
+      description: Returns a paginated list of vacancies. Supports filtering by minimum salary.
+      parameters:
+        - name: page
+          in: query
+          description: Page number (0-indexed).
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          description: Number of items per page.
+          schema:
+            type: integer
+            default: 10
+        - name: minSalary
+          in: query
+          description: Filter vacancies by minimum salary. If omitted, all vacancies are returned.
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successfully retrieved the list of vacancies.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Vacancy'
+    post:
+      summary: Create a new vacancy
+      description: Creates a new vacancy entry in the system. The ID and creation date are generated automatically.
+      requestBody:
+        description: JSON object containing the vacancy details.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VacancyInput'
+      responses:
+        '201':
+          description: Vacancy created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vacancy'
+
+  /api/v1/vacancy/{id}:
+    parameters:
+      - name: id
+        in: path
+        description: The unique identifier of the vacancy.
+        required: true
+        schema:
+          type: integer
+
+    get:
+      summary: Retrieve a vacancy by ID
+      description: Returns detailed information about a specific vacancy based on the provided unique ID.
+      responses:
+        '200':
+          description: Vacancy found and returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vacancy'
+        '404':
+          description: Vacancy with the specified ID was not found.
+
+    put:
+      summary: Update a vacancy (Full Update)
+      description: Fully replaces an existing vacancy resource with new data. All fields must be provided.
+      requestBody:
+        description: The complete vacancy object to replace the existing one.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VacancyInput'
+      responses:
+        '200':
+          description: Vacancy updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vacancy'
+        '404':
+          description: Vacancy to update was not found.
+
+    patch:
+      summary: Partially update a vacancy
+      description: Updates specific fields of an existing vacancy using the JSON Merge Patch approach (RFC 7386). Only the fields provided in the request body will be updated; others remain unchanged.
+      requestBody:
+        description: A JSON object containing only the fields to be updated.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VacancyInput'
+              example:
+                salary: 5500
+                active: false
+      responses:
+        '200':
+          description: Vacancy partially updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vacancy'
+        '404':
+          description: Vacancy was not found.
+
+    delete:
+      summary: Delete a vacancy
+      description: Removes a vacancy from the system permanently based on its ID.
+      responses:
+        '204':
+          description: Vacancy deleted successfully (no content returned).
+
+components:
+  schemas:
+    Vacancy:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique identifier.
+          example: 101
+        nameOfVacancy:
+          type: string
+          description: The title of the job position.
+          example: "Senior Java Engineer"
+        requirements:
+          type: string
+          description: Technical and non-technical requirements.
+          example: "Java 17, Spring Boot 3, PostgreSQL"
+        salary:
+          type: integer
+          description: Offered salary.
+          example: 4500
+        location:
+          type: string
+          description: Job location.
+          example: "Kyiv / Remote"
+        employmentType:
+          type: string
+          description: Type of employment (e.g., Full-time, Part-time).
+          example: "Full-time"
+        experience:
+          type: string
+          description: Required years of experience.
+          example: "5+ years"
+        description:
+          type: string
+          description: detailed job description.
+          example: "We are looking for an experienced engineer to join our team..."
+        active:
+          type: boolean
+          description: Whether the vacancy is currently active/open.
+          example: true
+        dateOfVacancy:
+          type: string
+          format: date
+          description: The date when the vacancy was published.
+          example: "2023-11-15"
+
+    VacancyInput:
+      type: object
+      properties:
+        nameOfVacancy:
+          type: string
+          example: "Senior Java Engineer"
+        requirements:
+          type: string
+          example: "Java 17, Spring Boot 3"
+        salary:
+          type: integer
+          example: 4500
+        location:
+          type: string
+          example: "Remote"
+        employmentType:
+          type: string
+          example: "Contract"
+        experience:
+          type: string
+          example: "3-5 years"
+        description:
+          type: string
+          example: "Detailed description here..."
+        active:
+          type: boolean
+          example: true
