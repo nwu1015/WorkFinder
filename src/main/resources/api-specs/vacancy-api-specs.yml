@@ -126,6 +126,211 @@ paths:
       responses:
         '204':
           description: Vacancy deleted successfully (no content returned).
+  /api/v1/users:
+    get:
+      summary: Retrieve all users
+      description: Returns a list of users. Can be filtered by role.
+      parameters:
+        - name: role
+          in: query
+          description: Filter users by role (e.g., WORKER, EMPLOYER).
+          required: false
+          schema:
+            type: string
+            enum: [ WORKER, EMPLOYER, ADMIN ]
+      responses:
+        '200':
+          description: List of users retrieved.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+    post:
+      summary: Create a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserInput'
+      responses:
+        '201':
+          description: User created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Bad request (e.g. email already exists).
+
+    /api/v1/users/{id}:
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      get:
+        summary: Get user by ID
+        responses:
+          '200':
+            description: User found.
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/User'
+          '404':
+            description: User not found.
+      put:
+        summary: Full update of user
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserInput'
+        responses:
+          '200':
+            description: User updated.
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/User'
+          '404':
+            description: User not found.
+      patch:
+        summary: Partial update of user
+        requestBody:
+          description: Map of fields to update.
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                example: { "phone": "+380991234567" }
+        responses:
+          '200':
+            description: User updated.
+          '404':
+            description: User not found.
+      delete:
+        summary: Delete user
+        responses:
+          '204':
+            description: User deleted.
+
+    /api/v1/users/search:
+      get:
+        summary: Search user by email
+        parameters:
+          - name: email
+            in: query
+            required: true
+            schema:
+              type: string
+        responses:
+          '200':
+            description: User found.
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/User'
+          '404':
+            description: User not found.
+
+    /api/v1/resumes:
+      get:
+        summary: Retrieve all resumes
+        description: Returns a list of resumes. Can be filtered by workerId.
+        parameters:
+          - name: workerId
+            in: query
+            description: ID of the user (worker) to filter resumes.
+            required: false
+            schema:
+              type: integer
+        responses:
+          '200':
+            description: List of resumes retrieved.
+            content:
+              application/json:
+                schema:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Resume'
+      post:
+        summary: Create a new resume
+        description: Creates a resume. Must include a worker object with at least an ID.
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumeInput'
+        responses:
+          '201':
+            description: Resume created successfully.
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/Resume'
+          '400':
+            description: Bad request (e.g. missing worker).
+          '500':
+            description: Internal server error.
+
+    /api/v1/resumes/{id}:
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      get:
+        summary: Get resume by ID
+        responses:
+          '200':
+            description: Resume found.
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/Resume'
+          '404':
+            description: Resume not found.
+      put:
+        summary: Full update of resume
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumeInput'
+        responses:
+          '200':
+            description: Resume updated.
+          '404':
+            description: Resume not found.
+      patch:
+        summary: Partial update of resume
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                example: { "title": "Updated Title", "isActive": false }
+        responses:
+          '200':
+            description: Resume updated.
+          '404':
+            description: Resume not found.
+      delete:
+        summary: Delete resume
+        responses:
+          '204':
+            description: Resume deleted.
 
 components:
   schemas:
@@ -134,70 +339,185 @@ components:
       properties:
         id:
           type: integer
-          description: Unique identifier.
           example: 101
         nameOfVacancy:
           type: string
-          description: The title of the job position.
           example: "Senior Java Engineer"
         requirements:
           type: string
-          description: Technical and non-technical requirements.
           example: "Java 17, Spring Boot 3, PostgreSQL"
         salary:
           type: integer
-          description: Offered salary.
           example: 4500
         location:
           type: string
-          description: Job location.
           example: "Kyiv / Remote"
         employmentType:
           type: string
-          description: Type of employment (e.g., Full-time, Part-time).
           example: "Full-time"
         experience:
           type: string
-          description: Required years of experience.
           example: "5+ years"
         description:
           type: string
-          description: detailed job description.
-          example: "We are looking for an experienced engineer to join our team..."
+          example: "We are looking for..."
         active:
           type: boolean
-          description: Whether the vacancy is currently active/open.
           example: true
         dateOfVacancy:
           type: string
           format: date
-          description: The date when the vacancy was published.
           example: "2023-11-15"
 
     VacancyInput:
-      type: object
-      properties:
-        nameOfVacancy:
-          type: string
-          example: "Senior Java Engineer"
-        requirements:
-          type: string
-          example: "Java 17, Spring Boot 3"
-        salary:
-          type: integer
-          example: 4500
-        location:
-          type: string
-          example: "Remote"
-        employmentType:
-          type: string
-          example: "Contract"
-        experience:
-          type: string
-          example: "3-5 years"
-        description:
-          type: string
-          example: "Detailed description here..."
-        active:
-          type: boolean
-          example: true
+        type: object
+        properties:
+          nameOfVacancy:
+            type: string
+          requirements:
+            type: string
+          salary:
+            type: integer
+          location:
+            type: string
+          employmentType:
+            type: string
+          experience:
+            type: string
+          description:
+            type: string
+          active:
+            type: boolean
+
+    User:
+        type: object
+        properties:
+          id:
+            type: integer
+            example: 1
+          firstName:
+            type: string
+            example: "Ivan"
+          surname:
+            type: string
+            example: "Petrov"
+          patronymic:
+            type: string
+            example: "Ivanovych"
+          email:
+            type: string
+            format: email
+            example: "ivan@example.com"
+          phone:
+            type: string
+            example: "+380991234567"
+          dateOfBirth:
+            type: string
+            format: date
+            example: "1990-05-20"
+          role:
+            type: string
+            enum: [ WORKER, EMPLOYER, ADMIN ]
+            example: "WORKER"
+          password:
+            type: string
+            description: "Encrypted password string"
+
+    UserInput:
+        type: object
+        required:
+          - email
+          - password
+          - firstName
+        properties:
+          firstName:
+            type: string
+            example: "Ivan"
+          surname:
+            type: string
+            example: "Petrov"
+          patronymic:
+            type: string
+          email:
+            type: string
+            example: "ivan@example.com"
+          password:
+            type: string
+            example: "secretPass123"
+          phone:
+            type: string
+          dateOfBirth:
+            type: string
+            format: date
+          role:
+            type: string
+            enum: [ WORKER, EMPLOYER, ADMIN ]
+
+    Resume:
+        type: object
+        properties:
+          id:
+            type: integer
+            example: 55
+          worker:
+            $ref: '#/components/schemas/User'
+          title:
+            type: string
+            example: "Java Developer"
+          description:
+            type: string
+            example: "Hardworking developer looking for a job"
+          experience:
+            type: string
+            example: "2 years"
+          education:
+            type: string
+            example: "KPI, Computer Science"
+          skills:
+            type: string
+            example: "Java, SQL, Spring"
+          location:
+            type: string
+            example: "Lviv"
+          employmentType:
+            type: string
+            example: "Remote"
+          datePosted:
+            type: string
+            format: date
+            example: "2025-11-30"
+          active:
+            type: boolean
+            example: true
+
+    ResumeInput:
+        type: object
+        required:
+          - worker
+          - title
+        properties:
+          worker:
+            type: object
+            description: "Must include at least the ID of the existing user"
+            properties:
+              id:
+                type: integer
+                example: 1
+          title:
+            type: string
+            example: "Java Developer"
+          description:
+            type: string
+          experience:
+            type: string
+          education:
+            type: string
+          skills:
+            type: string
+          location:
+            type: string
+          employmentType:
+            type: string
+          active:
+            type: boolean
+            default: true

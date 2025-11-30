@@ -6,7 +6,6 @@ import lombok.Data;
 import lombok.ToString;
 
 import java.time.LocalDate;
-import java.util.Date;
 
 @Data
 @AllArgsConstructor
@@ -14,7 +13,7 @@ import java.util.Date;
 @ToString
 public class User {
 
-    //private int id;
+    private Integer id;
 
     private String firstName;
     private String surname;

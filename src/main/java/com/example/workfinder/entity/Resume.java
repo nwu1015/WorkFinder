@@ -6,14 +6,13 @@ import lombok.Data;
 import lombok.ToString;
 
 import java.time.LocalDate;
-import java.util.Date;
 
 @Data
 @AllArgsConstructor
 @Builder
 @ToString
 public class Resume {
-
+    private Integer id;
     private User worker;
 
     private String title;

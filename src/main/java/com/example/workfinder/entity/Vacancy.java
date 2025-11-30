@@ -7,19 +7,18 @@ import java.time.LocalDate;
 
 @Data
 @AllArgsConstructor
-@Builder
-@ToString
 @NoArgsConstructor
+@Builder
 public class Vacancy {
-    int id;
-    String nameOfVacancy;
-    String requirements;
-    int salary;
-    String location;
-    String employmentType;
-    String experience;
-    String description;
-    LocalDate dateOfVacancy;
-    boolean isActive;
-
+    private int id;
+    private String nameOfVacancy;
+    private String requirements;
+    private Integer salary;
+    private String location;
+    private String employmentType;
+    private String experience;
+    private String description;
+    private LocalDate dateOfVacancy;
+    private boolean isActive;
+    private Integer employerId;
 }
